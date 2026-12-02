@@ -1,10 +1,10 @@
 # dotfiles
 
 Config that follows me between machines. Right now it does exactly one thing: a
-Claude Code status line showing **the agent name** and **the worktree name**.
+Claude Code status line showing **the session name** and **the worktree name**.
 
 ```
-security-reviewer | my-feature
+fix-login-bug | my-feature
 ```
 
 ## Install
@@ -29,7 +29,7 @@ Needs `jq` on PATH (`apt-get install -y jq`, `brew install jq`).
 
 | Half | Source | Falls back to |
 | --- | --- | --- |
-| Agent | `agent.name`, set only with `--agent` or configured agent settings | `model.display_name`, then `claude` |
+| Session | `session_name`: the name from `/rename` or `--name`, else the AI-generated session title | `agent.name` (set with `--agent`), then `model.display_name`, then `claude` |
 | Worktree | `worktree.name` in a Claude worktree session, else `workspace.git_worktree` for a tree made with `git worktree add` | the checkout directory's name, so a main working tree reads as the repo name |
 
 Field reference: <https://code.claude.com/docs/en/statusline>
@@ -37,7 +37,7 @@ Field reference: <https://code.claude.com/docs/en/statusline>
 ## Try it without installing
 
 ```bash
-echo '{"agent":{"name":"security-reviewer"},"worktree":{"name":"my-feature"}}' \
+echo '{"session_name":"fix-login-bug","worktree":{"name":"my-feature"}}' \
   | ./claude/statusline.sh
 ```
 
