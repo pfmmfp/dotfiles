@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Install this repo's config into $HOME. Safe to re-run; `coder dotfiles` runs it
-# automatically because of the filename.
+# Install this repo's config into $HOME. Safe to re-run. Dotfiles
+# bootstrappers run this automatically because of its filename.
 
 set -euo pipefail
 
