@@ -45,4 +45,44 @@ else
     exit 1
 fi
 
+# Claude Code plugins, installed at user scope so every project gets them.
+# Each entry is <marketplace source> <plugin>@<marketplace name>.
+plugins=(
+    "ChromeDevTools/chrome-devtools-mcp chrome-devtools-mcp@chrome-devtools-plugins"
+)
+
+# Called on the left of ||, where set -e is off, so every step checks itself.
+install_plugin() {
+    local source=$1 plugin_id=$2
+    local marketplace=${plugin_id#*@}
+
+    if claude plugin marketplace list --json | jq -e --arg name "$marketplace" \
+        'any(.[]; .name == $name)' >/dev/null; then
+        # A failed refresh keeps the copy already on disk, so warn and go on.
+        claude plugin marketplace update "$marketplace" >/dev/null 2>&1 ||
+            echo "install.sh: could not refresh marketplace $marketplace; using the copy on disk" >&2
+    else
+        claude plugin marketplace add "$source" >/dev/null || return 1
+        echo "install.sh: added marketplace $marketplace ($source)"
+    fi
+
+    if claude plugin list --json | jq -e --arg id "$plugin_id" \
+        'any(.[]; .id == $id and .scope == "user")' >/dev/null; then
+        echo "install.sh: plugin $plugin_id already installed"
+    else
+        claude plugin install "$plugin_id" --scope user >/dev/null || return 1
+        echo "install.sh: installed plugin $plugin_id"
+    fi
+}
+
+if command -v claude >/dev/null 2>&1; then
+    for entry in "${plugins[@]}"; do
+        read -r source plugin_id <<<"$entry"
+        install_plugin "$source" "$plugin_id" ||
+            echo "install.sh: could not install $plugin_id; re-run once that's fixed" >&2
+    done
+else
+    echo "install.sh: claude is not on PATH, so plugins were skipped; re-run after installing Claude Code" >&2
+fi
+
 echo "install.sh: done. Start Claude Code, or run /statusline in a running session."
