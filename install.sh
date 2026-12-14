@@ -16,6 +16,12 @@ if ! command -v jq >/dev/null 2>&1; then
     exit 1
 fi
 
+# gh is optional: without it the line just leaves out the PR status.
+if ! command -v gh >/dev/null 2>&1; then
+    echo "install.sh: gh not found, so the status line won't show PR status" >&2
+    echo "install.sh: brew install gh (or see https://cli.github.com), then gh auth login" >&2
+fi
+
 mkdir -p "$claude_dir"
 chmod +x "$script_src"
 
@@ -31,9 +37,12 @@ echo "install.sh: linked $script_dst -> $script_src"
 [ -f "$settings" ] || echo '{}' >"$settings"
 
 # Merge the statusLine key and leave every other setting untouched.
+# refreshInterval re-runs the script every N seconds even when the session is
+# idle, so a PR status fetched in the background shows up without waiting for
+# the next message.
 tmp=$(mktemp)
 if jq --arg cmd "$script_dst" \
-    '.statusLine = {type: "command", command: $cmd, padding: 0}' \
+    '.statusLine = {type: "command", command: $cmd, padding: 0, refreshInterval: 20}' \
     "$settings" >"$tmp" 2>/dev/null; then
     cp "$settings" "$settings.bak"
     mv "$tmp" "$settings"
