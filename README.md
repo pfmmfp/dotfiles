@@ -1,7 +1,10 @@
 # dotfiles
 
-Config that follows me between machines. Right now it does exactly one thing: a
-Claude Code status line showing **the session name** and **the worktree name**.
+Config that follows me between machines. It sets up Claude Code with:
+
+- a status line showing **the session name** and **the worktree name**
+- the [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp)
+  plugin (MCP server + skills), installed at user scope so every project has it
 
 ```
 fix-login-bug | my-feature
@@ -23,7 +26,15 @@ this repo's URL and it does the rest.
 alone. It backs up anything it would otherwise overwrite and is safe to re-run,
 which is also how you update after pulling.
 
-Needs `jq` on PATH (`apt-get install -y jq`, `brew install jq`).
+It then installs each plugin listed in `plugins=(...)` in `install.sh`: it adds
+the plugin's marketplace (or refreshes it if it's already there) and runs
+`claude plugin install --scope user`. A plugin that fails to install prints a
+warning without stopping the rest. If `claude` isn't on PATH yet, this step is
+skipped; re-run `install.sh` after installing Claude Code. To add another
+plugin, append `"<marketplace source> <plugin>@<marketplace>"` to that list.
+
+Needs `jq` on PATH (`apt-get install -y jq`, `brew install jq`). The Chrome
+DevTools MCP also needs Node (it starts with `npx`) and Chrome.
 
 ## What each half of the line shows
 
